@@ -173,7 +173,7 @@ function makeRibbon(parent, curve, width, material, offset = 0, lift = 0.1, segm
     const r = p.clone().addScaledVector(side, -width / 2);
     verts.push(l.x, l.y + lift, l.z, r.x, r.y + lift, r.z);
     uvs.push(0, t * 40, 1, t * 40);
-    if (i < segments) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    if (i < segments) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
@@ -347,7 +347,7 @@ async function chooseMap(kind) {
   root.clear();
   const keys = kind === 'city'
     ? ['shophouse','minimarket','apartment','coffee','cluster','rainTree']
-    : ['countryRoad','paddy','bamboo','rainTree','kampung','banana'];
+    : ['paddy','bamboo','rainTree','kampung','banana'];
   const loaded = await Promise.all(keys.map(async key => [key, await loadAsset(key)]));
   const assets = Object.fromEntries(loaded);
   const info = kind === 'city' ? addCity(root, assets) : addRural(root, assets);
