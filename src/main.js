@@ -55,7 +55,15 @@ const ASSET = {
   bamboo: './assets/map/rural/bamboo_clump.glb',
   rainTree: './assets/map/rural/rain_tree.glb',
   kampung: './assets/map/rural/kampung_house.glb',
-  banana: './assets/map/rural/banana_plant.glb'
+  banana: './assets/map/rural/banana_plant.glb',
+  angkot: './assets/map/city/angkot.glb',
+  cityBus: './assets/map/city/city_bus.glb',
+  trafficLight: './assets/map/city/traffic_light.glb',
+  utilityPole: './assets/map/city/utility_pole.glb',
+  baksoCart: './assets/map/city/bakso_cart.glb',
+  pickup: './assets/map/rural/pickup_truck.glb',
+  warung: './assets/map/rural/warung.glb',
+  marketUmbrella: './assets/map/rural/market_umbrella.glb'
 };
 
 function loadAsset(key) {
@@ -271,6 +279,12 @@ function addCity(parent, assets) {
     const z = 130 - i * 25, side = i % 2 ? 1 : -1;
     putAsset(parent, assets.rainTree, side * (48 + (i % 3) * 8), 0, z, 0.7 + (i % 3) * 0.06, i * 0.7);
   }
+  putAsset(parent, assets.angkot, 11.8, 0.05, 66, 1, Math.PI);
+  putAsset(parent, assets.cityBus, -13.2, 0.05, -126, 0.92, 0);
+  putAsset(parent, assets.baksoCart, 12.2, 0.05, -18, 0.92, -Math.PI/2);
+  putAsset(parent, assets.trafficLight, 6.2, 0, 15, 0.9, 0);
+  putAsset(parent, assets.trafficLight, -6.2, 0, 15, 0.9, Math.PI);
+  for (let i = 0; i < 8; i++) putAsset(parent, assets.utilityPole, (i % 2 ? 1 : -1) * 18, 0, 145 - i * 42, 0.82, (i % 2) * Math.PI);
   addSign(parent, -8, 105, 'KAWASAN KOTA');
   addSign(parent, 9, -90, 'PUSAT KOTA', 0x315c75);
   // Median planting and a distant, layered urban skyline.
@@ -335,6 +349,9 @@ function addRural(parent, assets) {
   for (let z = -155; z < 170; z += 26) {
     box(parent, -50, heightAt(-50,z) + 0.05, z, 1.4, 0.12, 2.1, mat(0x8b987c), false);
   }
+  putAsset(parent, assets.warung, 31, heightAt(31, 38), 38, 1, -Math.PI/2);
+  putAsset(parent, assets.marketUmbrella, 36, heightAt(36, 38), 38, 0.95, 0.4);
+  putAsset(parent, assets.pickup, -18, heightAt(-18, -28), -28, 1, Math.PI/2);
   addSign(parent, -8, 104, 'JALAN DESA', 0x3f6b42);
   addSign(parent, 9, -102, 'AREA PERSAWAHAN', 0x56744a);
   return { title: 'PEDESAAN & PEGUNUNGAN', description: 'Jalur desa berkelok melewati sawah, rumah kampung, rumpun bambu, pohon tropis, saluran irigasi, dan pegunungan berlapis.' };
@@ -346,8 +363,8 @@ async function chooseMap(kind) {
   $('loadingText').textContent = 'MEMUAT ASET DUNIA…';
   root.clear();
   const keys = kind === 'city'
-    ? ['shophouse','minimarket','apartment','coffee','cluster','rainTree']
-    : ['paddy','bamboo','rainTree','kampung','banana'];
+    ? ['shophouse','minimarket','apartment','coffee','cluster','rainTree','angkot','cityBus','trafficLight','utilityPole','baksoCart']
+    : ['paddy','bamboo','rainTree','kampung','banana','pickup','warung','marketUmbrella'];
   const loaded = await Promise.all(keys.map(async key => [key, await loadAsset(key)]));
   const assets = Object.fromEntries(loaded);
   const info = kind === 'city' ? addCity(root, assets) : addRural(root, assets);
