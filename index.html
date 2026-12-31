@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SEPEDAHAN — Touring World</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fbac0;font-family:Inter,system-ui,Arial,sans-serif}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 8px #17252b88}
+.brand{position:absolute;top:18px;left:20px;font-weight:900;letter-spacing:.16em;font-size:14px}.brand small{display:block;font-weight:500;letter-spacing:.08em;font-size:10px;opacity:.8;margin-top:4px}
+#status{position:absolute;right:18px;top:18px;padding:9px 13px;border:1px solid #ffffff55;background:#14272c66;border-radius:20px;font-size:11px}
+#intro{position:absolute;left:20px;bottom:20px;max-width:310px;padding:14px 16px;border:1px solid #ffffff44;background:#172b2dcc;border-radius:15px;backdrop-filter:blur(10px)}
+#intro strong{font-size:13px;letter-spacing:.08em}#intro p{font-size:11px;line-height:1.55;margin:7px 0 0;color:#e1ece9}
+#hint{position:absolute;right:20px;bottom:24px;text-align:right;font-size:10px;line-height:1.8}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#9fb9bf;color:#19343a;z-index:5;font-weight:800;letter-spacing:.15em;font-size:12px;transition:opacity .4s}#loading small{display:block;text-align:center;font-weight:400;letter-spacing:.04em;margin-top:9px}
+#picker{position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#0c202c55,#0c202c99);padding:20px}
+.panel{width:min(760px,100%);color:#fff;background:#142b32eF;border:1px solid #ffffff33;border-radius:22px;padding:22px;box-shadow:0 20px 70px #07171d77}
+.eyebrow{font-size:10px;letter-spacing:.2em;color:#a9c8c1;font-weight:800}.panel h1{margin:8px 0 5px;font-size:clamp(24px,5vw,38px);letter-spacing:.04em}.panel>p{margin:0 0 18px;color:#c7d9d4;font-size:13px}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:13px}.map{position:relative;min-height:180px;border:1px solid #ffffff44;border-radius:15px;overflow:hidden;text-align:left;color:white;padding:0;background:#35545a;cursor:pointer}
+.map:focus-visible{outline:3px solid #e4c98b;outline-offset:3px}.map .art{height:120px;position:relative;overflow:hidden}
+.city .art{background:linear-gradient(180deg,#a4c8d1 0 48%,#647d77 49% 100%)}
+.city .art:before{content:"";position:absolute;left:0;right:0;bottom:0;height:78px;background:linear-gradient(90deg,#586a67 0 12%,transparent 12% 16%,#8c8172 16% 29%,transparent 29% 33%,#667d78 33% 48%,transparent 48% 53%,#a18c75 53% 67%,transparent 67% 71%,#65766e 71% 87%,transparent 87%);clip-path:polygon(0 22%,13% 22%,13% 0,26% 0,26% 33%,40% 33%,40% 9%,55% 9%,55% 28%,68% 28%,68% 4%,83% 4%,83% 25%,100% 25%,100% 100%,0 100%)}
+.city .art:after{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:#424c4c;clip-path:polygon(0 40%,100% 0,100% 100%,0 100%)}
+.mountain .art{background:linear-gradient(180deg,#a6cbd1 0 46%,#739a7c 47% 100%)}
+.mountain .art:before{content:"";position:absolute;inset:12px 0 0;background:#607d75;clip-path:polygon(0 68%,16% 20%,29% 56%,48% 0,66% 58%,80% 22%,100% 70%,100% 100%,0 100%)}
+.mountain .art:after{content:"";position:absolute;inset:35px 0 0;background:#8ea99a;clip-path:polygon(0 62%,20% 32%,34% 70%,57% 18%,76% 63%,90% 40%,100% 65%,100% 100%,0 100%)}
+.map .copy{padding:12px 14px}.map b{display:block;font-size:15px;letter-spacing:.05em}.map span{display:block;font-size:11px;color:#c8d9d4;margin-top:4px}
+.map:hover{border-color:#e3d1a1;transform:translateY(-2px)}.map{transition:.18s}
+#back{display:none}
+@media(max-width:560px){.panel{padding:17px}.maps{grid-template-columns:1fr}.map{min-height:145px}.map .art{height:85px}.panel>p{font-size:12px}.brand{top:12px;left:13px}.brand small{font-size:9px}#status{top:12px;right:12px;font-size:9px}#intro{left:12px;bottom:12px;max-width:230px;padding:11px}#hint{right:12px;bottom:14px;font-size:9px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="loading">SEPEDAHAN<small>Menyiapkan dunia touring…</small></div>
+<div id="picker"><div class="panel"><div class="eyebrow">PILIH DUNIA PERJALANAN</div><h1>MAU JELAJAH KE MANA?</h1><p>Dua map berbeda dengan suasana dan jalur touring masing-masing.</p><div class="maps">
+<button class="map city" data-map="city"><div class="art"></div><div class="copy"><b>01 · PERKOTAAN</b><span>Jalan kota, deretan bangunan, taman, dan lalu lintas.</span></div></button>
+<button class="map mountain" data-map="mountain"><div class="art"></div><div class="copy"><b>02 · PEDESAAN & GUNUNG</b><span>Jalan desa, sawah, pepohonan, bukit, dan pegunungan.</span></div></button>
+</div></div></div>
+<div id="hud"><div class="brand">SEPEDAHAN<small>FREE RIDE • WORLD PREVIEW</small></div><div id="status">WORLD PREVIEW</div><div id="intro"><strong id="maptitle">PILIH MAP</strong><p id="mapdesc">Pilih salah satu dunia untuk melihat konsep jalurnya.</p></div><div id="hint">DRAG : PUTAR KAMERA<br>SCROLL : ZOOM<br><span id="back">GANTI MAP : TOMBOL MAP</span></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c9d0);scene.fog=new THREE.Fog(0xa9c9d0,100,360);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,700);camera.position.set(13,13,24);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,0,0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*.48;controls.minDistance=8;controls.maxDistance=90;
+scene.add(new THREE.HemisphereLight(0xe4f4ff,0x66745a,2.0));const sun=new THREE.DirectionalLight(0xffedcf,2.5);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+let world=new THREE.Group();scene.add(world);
+const mat=(color,rough=.9)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const mats={road:mat(0x343d40),line:mat(0xe6dfc6),grass:mat(0x648b61),side:mat(0xc2b99e),concrete:mat(0x8e9995),leaf:mat(0x3e7350),leaf2:mat(0x6b915b),trunk:mat(0x66513c),white:mat(0xe8e5d8),glass:mat(0x789ca4,.45),roof:mat(0x65534a),mountain:mat(0x668475),field:mat(0x8da76c),water:mat(0x699ca1),yellow:mat(0xd5ad59)};
+function box(parent,x,y,z,sx,sy,sz,material){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function tree(parent,x,z,s=1,variant=0){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.13*s,.2*s,1.8*s,7),mats.trunk);trunk.position.y=.9*s;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((1.05-i*.13)*s,1),variant?mats.leaf2:mats.leaf);crown.position.set((i-1)*.22*s,(1.85+i*.42)*s,0);crown.castShadow=true;g.add(crown)}return g}
+function road(parent,points,width=7){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(160,points.length*35),width/2,10,false),mats.road);mesh.position.y=.06;mesh.receiveShadow=true;parent.add(mesh);const dash=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(160,points.length*35),.055,5,false),mats.line);dash.position.y=.13;parent.add(dash);return curve}
+function ground(parent,color=0x6c9166){const m=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(color));m.rotation.x=-Math.PI/2;m.position.y=-.12;m.receiveShadow=true;parent.add(m)}
+function building(parent,x,z,w,h,d,color,style=0){const group=new THREE.Group();group.position.set(x,0,z);parent.add(group);box(group,0,h/2,0,w,h,d,mat(color));box(group,0,h+.12,0,w+.25,.25,d+.25,style?mats.roof:mats.concrete);for(let y=1.2;y<h-.5;y+=1.65){for(let xx=-w/2+.65;xx<w/2-.3;xx+=1.35){box(group,xx,y,d/2+.015,.62,.78,.035,mats.glass)}}if(style===1){box(group,0,.55,d/2+.09,w*.9,.75,.18,mat(0xb6a17f));}return group}
+function lamp(parent,x,z){const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,4.4,7),mat(0x465357));pole.position.y=2.2;g.add(pole);const arm=box(g,.42,4.25,0,.9,.08,.08,mat(0x465357));const bulb=new THREE.Mesh(new THREE.SphereGeometry(.18,8,8),mat(0xffe4a6));bulb.position.set(.82,4.12,0);g.add(bulb)}
+function makeCity(){ground(world,0x82927b);const pts=[[-120,0,0],[-75,0,2],[-35,0,-2],[0,0,1],[38,0,-1],[75,0,2],[120,0,0]];road(world,pts,9);
+for(let side of [-1,1]){for(let i=0;i<23;i++){const z=-112+i*10;const x=side*(13+(i%3)*1.8);const colors=[0xc3b29a,0x9eaaa5,0xd0c4ae,0x9a9b8e,0xb5a18d];building(world,x,z,7+(i%3),7+(i%4)*2.2,7,colors[i%colors.length],i%2);if(i%2===0)tree(world,side*9,z+3,.8,i%3===0);if(i%3===0)lamp(world,side*6.2,z-3)}
+}
+// small park, plaza and street furniture
+for(let i=0;i<12;i++){tree(world,-24+(i%4)*3.2,28+Math.floor(i/4)*5,.9,i%2)}
+box(world,0,.01,31,16,.12,18,mats.side);for(let i=0;i<5;i++)box(world,-6+i*3,.12,31,.08,.04,15,mats.line);
+for(let i=0;i<8;i++){const x=(i-3.5)*3.2;box(world,x,.7,-48,1.3,1.4,.8,mat(i%2?0x657e83:0xa7b1ad))}
+return {title:'MAP PERKOTAAN',desc:'Rute kota dengan jalan lebar, bangunan di sisi jalan, area taman, lampu jalan, dan suasana kawasan urban.',target:new THREE.Vector3(0,0,0)};
+}
+function makeMountain(){ground(world,0x71966b);const ridgeMat=[mat(0x668b7b),mat(0x78998a),mat(0x59796d)];for(let i=0;i<9;i++){const x=-150+i*38;const z=-130+(i%3)*18;const h=35+(i%4)*12;const mountain=new THREE.Mesh(new THREE.ConeGeometry(30+(i%3)*9,h,7),ridgeMat[i%3]);mountain.position.set(x,h/2-3,z);mountain.rotation.y=i*.7;mountain.castShadow=true;world.add(mountain);const cap=new THREE.Mesh(new THREE.ConeGeometry(11,h*.25,7),mat(0xc4d0c4));cap.position.set(x,h*.91-3,z);world.add(cap)}
+const pts=[[-130,0,18],[-95,0,13],[-65,0,3],[-35,0,-12],[-5,0,-5],[25,0,12],[55,0,4],[85,0,-18],[125,0,-25]];road(world,pts,7.5);
+for(let side of [-1,1]){for(let i=0;i<34;i++){const z=-125+i*7.5;const x=side*(12+(i%4)*4);tree(world,x,z,.75+(i%3)*.18,i%4===0)}}
+for(let i=0;i<14;i++){const z=-95+i*14;const x=(i%2?1:-1)*25;box(world,x,-.01,z,17,.08,11,mats.field);for(let j=0;j<7;j++)box(world,x-7+j*2,.06,z, .07,.02,10,mat(0xb4bd78))}
+for(let i=0;i<5;i++){const x=-45+i*22;building(world,x,42+(i%2)*6,7,4,6,0xbca98b,1);box(world,x,2.2,45+(i%2)*6,7,.2,6,mat(0x755b45))}
+for(let i=0;i<6;i++)lamp(world,(i-2.5)*8,-18-i*9);
+return {title:'MAP PEDESAAN & GUNUNG',desc:'Jalur berkelok melewati desa kecil, petak sawah, pepohonan, perbukitan, dan latar pegunungan.',target:new THREE.Vector3(0,0,0)};
+}
+function selectMap(which){scene.remove(world);world=new THREE.Group();scene.add(world);let info=which==='city'?makeCity():makeMountain();controls.target.copy(info.target);camera.position.set(which==='city'?14:19,which==='city'?15:18,which==='city'?27:31);controls.update();document.getElementById('maptitle').textContent=info.title;document.getElementById('mapdesc').textContent=info.desc;document.getElementById('status').textContent=which==='city'?'WORLD 01 · CITY':'WORLD 02 · HIGHLANDS';document.getElementById('picker').style.display='none';document.getElementById('back').style.display='inline';}
+document.querySelectorAll('[data-map]').forEach(b=>b.addEventListener('click',()=>selectMap(b.dataset.map)));
+document.getElementById('back').addEventListener('click',()=>{document.getElementById('picker').style.display='flex'});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}animate();
+setTimeout(()=>{const l=document.getElementById('loading');l.style.opacity='0';setTimeout(()=>l.remove(),450)},650);
+</script></body></html>
