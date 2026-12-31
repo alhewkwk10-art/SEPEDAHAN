@@ -45,17 +45,17 @@ scene.add(root);
 let activeMap = null;
 let loadingCount = 0;
 const ASSET = {
-  shophouse: '/assets/map/city/shophouse.glb',
-  minimarket: '/assets/map/city/minimarket.glb',
-  apartment: '/assets/map/city/apartment_block.glb',
-  coffee: '/assets/map/city/coffee_shop.glb',
-  cluster: '/assets/map/city/cluster_house.glb',
-  countryRoad: '/assets/map/rural/country_road.glb',
-  paddy: '/assets/map/rural/paddy_field.glb',
-  bamboo: '/assets/map/rural/bamboo_clump.glb',
-  rainTree: '/assets/map/rural/rain_tree.glb',
-  kampung: '/assets/map/rural/kampung_house.glb',
-  banana: '/assets/map/rural/banana_plant.glb'
+  shophouse: './assets/map/city/shophouse.glb',
+  minimarket: './assets/map/city/minimarket.glb',
+  apartment: './assets/map/city/apartment_block.glb',
+  coffee: './assets/map/city/coffee_shop.glb',
+  cluster: './assets/map/city/cluster_house.glb',
+  countryRoad: './assets/map/rural/country_road.glb',
+  paddy: './assets/map/rural/paddy_field.glb',
+  bamboo: './assets/map/rural/bamboo_clump.glb',
+  rainTree: './assets/map/rural/rain_tree.glb',
+  kampung: './assets/map/rural/kampung_house.glb',
+  banana: './assets/map/rural/banana_plant.glb'
 };
 
 function loadAsset(key) {
